@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root{
+  --bg-deep: #241242;
+  --bg-mid: #341c5e;
+  --pink: #FF3D8A;
+  --cyan: #33D8E8;
+  --yellow: #FFD23D;
+  --white: #FDFBFF;
+  --card: #2f1a56;
+}
+
+*{ box-sizing: border-box; }
+
+body{
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 10%, #3d2270 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, #402469 0%, transparent 45%),
+    linear-gradient(160deg, var(--bg-deep), var(--bg-mid));
+  font-family: 'Nunito', sans-serif;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-x: hidden;
+}
+
+.stage{
+  width: 100%;
+  max-width: 480px;
+}
+
+h1.logo{
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.1rem;
+  text-align: center;
+  margin: 0 0 6px;
+  letter-spacing: 0.5px;
+}
+h1.logo span:nth-child(1){ color: var(--pink); }
+h1.logo span:nth-child(2){ color: var(--white); }
+h1.logo span:nth-child(3){ color: var(--cyan); }
+
+.subtitle{
+  text-align: center;
+  color: #c9baf0;
+  font-weight: 600;
+  margin: 0 0 28px;
+  font-size: 0.95rem;
+}
+
+.panel{
+  background: var(--card);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.mode-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.mode-card{
+  background: #241344;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 18px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1rem;
+  color: var(--white);
+}
+.mode-card .icon{ font-size: 1.8rem; display: block; margin-bottom: 8px; }
+.mode-card:hover{ transform: translateY(-3px); }
+.mode-card.selected{
+  border-color: var(--yellow);
+  background: #33205c;
+  box-shadow: 0 0 0 4px rgba(255,210,61,0.15);
+}
+
+.field{ margin-bottom: 16px; }
+.field label, .field-pseudo-label{
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #b6a4e6;
+  margin-bottom: 6px;
+}
+.field input[type="text"]{
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid #3f2a6e;
+  background: #1d0f38;
+  color: var(--white);
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.field input[type="text"]:focus{ border-color: var(--cyan); }
+
+.mark-toggle{ display: flex; gap: 10px; }
+.mark-toggle button{
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 2px solid #3f2a6e;
+  background: #1d0f38;
+  color: var(--white);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mark-toggle button.active{
+  border-color: var(--yellow);
+  background: #3a2565;
+  box-shadow: 0 0 0 3px rgba(255,210,61,0.15);
+}
+
+.start-btn{
+  width: 100%;
+  margin-top: 8px;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--pink), #ff6fa8);
+  color: var(--white);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255,61,138,0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.start-btn:hover{ transform: translateY(-2px); box-shadow: 0 12px 24px rgba(255,61,138,0.45); }
+.start-btn:active{ transform: scale(0.98); }
+
+.hidden{ display: none !important; }
+
+.scoreboard{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.score-item{ text-align: center; flex: 1; }
+.score-item .name{
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score-item.x .name{ color: var(--pink); }
+.score-item.o .name{ color: var(--cyan); }
+.score-item.ties .name{ color: var(--yellow); }
+.score-item .num{
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.score-divider{
+  width: 1px; height: 32px;
+  background: rgba(255,255,255,0.12);
+}
+
+.turn-banner{
+  text-align: center;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #241344;
+  transition: color 0.2s ease;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.turn-banner .dot{
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.turn-banner.x-turn .dot{ background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+.turn-banner.o-turn .dot{ background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.turn-banner.over .dot{ background: var(--yellow); box-shadow: 0 0 12px var(--yellow); }
+
+.board-wrap{
+  position: relative;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+.board-wrap.cpu-thinking{ pointer-events: none; opacity: 0.85; }
+
+.board{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  aspect-ratio: 1 / 1;
+}
+
+.cell{
+  background: #1d0f38;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+  border: 2px solid transparent;
+}
+.cell:hover:not(.filled){
+  background: #2a1750;
+  border-color: rgba(255,255,255,0.1);
+  transform: scale(1.03);
+}
+.cell:focus-visible{
+  outline: none;
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(255,210,61,0.25);
+}
+.cell.filled{ cursor: default; }
+.cell.win{
+  background: #3a2565;
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px rgba(255,210,61,0.2);
+}
+
+.cell svg{ width: 60%; height: 60%; overflow: visible; }
+.mark-path{
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: draw 0.35s ease forwards;
+}
+.mark-path.x-mark{ stroke: var(--pink); }
+.mark-path.o-mark{ stroke: var(--cyan); }
+@keyframes draw{ to{ stroke-dashoffset: 0; } }
+
+.controls{
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+.controls button{
+  flex: 1;
+  padding: 13px;
+  border-radius: 14px;
+  border: none;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.controls button:active{ transform: scale(0.97); }
+.btn-secondary{
+  background: #2a1750;
+  color: var(--white);
+  border: 2px solid #3f2a6e;
+}
+.btn-secondary:hover{ background: #331b60; }
+.btn-primary{
+  background: linear-gradient(135deg, var(--cyan), #5ce8f5);
+  color: #14232b;
+  box-shadow: 0 8px 20px rgba(51,216,232,0.25);
+}
+.btn-primary:hover{ box-shadow: 0 12px 24px rgba(51,216,232,0.4); transform: translateY(-1px); }
+
+.confetti-piece{
+  position: absolute;
+  width: 8px; height: 8px;
+  top: 50%; left: 50%;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+}
+@keyframes pop{
+  0%{ transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+  100%{ transform: var(--tx) scale(0.4); opacity: 0; }
+}
+
+.result-overlay{
+  text-align: center;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #241344;
+  animation: pulse-in 0.3s ease;
+}
+@keyframes pulse-in{
+  0%{ transform: scale(0.9); opacity: 0; }
+  100%{ transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <h1 class="logo"><span>Tic</span> <span>Tac</span> <span>Toe</span></h1>
+  <p class="subtitle" id="subtitle">pick a mode &amp; claim your squares</p>
+
+  <!-- SETUP SCREEN -->
+  <div class="panel" id="setup-screen">
+    <div class="mode-grid" role="group" aria-label="Game mode">
+      <div class="mode-card selected" id="mode-two" role="button" tabindex="0"
+           aria-pressed="true" onclick="selectMode('two')" onkeydown="if(event.key==='Enter'||event.key===' ')selectMode('two')">
+        <span class="icon" aria-hidden="true">👯</span>
+        2 Player
+      </div>
+      <div class="mode-card" id="mode-cpu" role="button" tabindex="0"
+           aria-pressed="false" onclick="selectMode('cpu')" onkeydown="if(event.key==='Enter'||event.key===' ')selectMode('cpu')">
+        <span class="icon" aria-hidden="true">🤖</span>
+        vs Computer
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="label-p1" for="input-p1">Player X name</label>
+      <input type="text" id="input-p1" placeholder="Player 1" maxlength="14" autocomplete="off">
+    </div>
+    <div class="field" id="field-p2">
+      <label for="input-p2">Player O name</label>
+      <input type="text" id="input-p2" placeholder="Player 2" maxlength="14" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <span id="first-label" class="field-pseudo-label">Who goes first?</span>
+      <div class="mark-toggle" role="group" aria-labelledby="first-label">
+        <button class="active" id="first-x" onclick="selectFirst('X')" aria-pressed="true">
+          X · <span id="first-x-name">Player 1</span>
+        </button>
+        <button id="first-o" onclick="selectFirst('O')" aria-pressed="false">
+          O · <span id="first-o-name">Player 2</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="start-btn" id="start-btn" onclick="startGame()">Let's Play</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="hidden">
+    <div class="scoreboard" role="status" aria-label="Scores">
+      <div class="score-item x">
+        <div class="name" id="score-name-x">Player 1</div>
+        <div class="num" id="score-x" aria-label="X score">0</div>
+      </div>
+      <div class="score-divider" aria-hidden="true"></div>
+      <div class="score-item ties">
+        <div class="name">Ties</div>
+        <div class="num" id="score-ties" aria-label="Ties">0</div>
+      </div>
+      <div class="score-divider" aria-hidden="true"></div>
+      <div class="score-item o">
+        <div class="name" id="score-name-o">Player 2</div>
+        <div class="num" id="score-o" aria-label="O score">0</div>
+      </div>
+    </div>
+
+    <div class="turn-banner" id="turn-banner" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="turn-text">Your turn</span>
+    </div>
+
+    <div class="board-wrap" id="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="Tic Tac Toe board"></div>
+    </div>
+
+    <div class="result-overlay hidden" id="result-overlay" role="alert"></div>
+
+    <div class="controls">
+      <button class="btn-secondary" onclick="goToSetup()">&#9881; Change Setup</button>
+      <button class="btn-primary" onclick="newRound()">&#x21BB; New Round</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const WIN_PATTERNS = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+let mode = 'two';
+let firstMark = 'X';
+let players = { X: 'Player 1', O: 'Player 2' };
+let scores = { X: 0, O: 0, ties: 0 };
+let board = Array(9).fill(null);
+let current = 'X';
+let gameOver = false;
+let roundStarter = 'X';
+
+// ---------- Setup ----------
+
+function selectMode(m) {
+  mode = m;
+  const isCPU = m === 'cpu';
+
+  document.getElementById('mode-two').classList.toggle('selected', !isCPU);
+  document.getElementById('mode-two').setAttribute('aria-pressed', String(!isCPU));
+  document.getElementById('mode-cpu').classList.toggle('selected', isCPU);
+  document.getElementById('mode-cpu').setAttribute('aria-pressed', String(isCPU));
+
+  document.getElementById('field-p2').classList.toggle('hidden', isCPU);
+  document.getElementById('label-p1').textContent = isCPU ? 'Your name' : 'Player X name';
+  document.getElementById('subtitle').textContent = isCPU
+    ? 'you vs the computer — good luck'
+    : 'pass the device & take turns';
+
+  syncNamesPreview();
+}
+
+function selectFirst(mark) {
+  firstMark = mark;
+  document.getElementById('first-x').classList.toggle('active', mark === 'X');
+  document.getElementById('first-x').setAttribute('aria-pressed', String(mark === 'X'));
+  document.getElementById('first-o').classList.toggle('active', mark === 'O');
+  document.getElementById('first-o').setAttribute('aria-pressed', String(mark === 'O'));
+}
+
+function syncNamesPreview() {
+  const p1 = document.getElementById('input-p1').value.trim() || (mode === 'cpu' ? 'You' : 'Player 1');
+  const p2 = mode === 'cpu' ? 'Computer' : (document.getElementById('input-p2').value.trim() || 'Player 2');
+  document.getElementById('first-x-name').textContent = p1;
+  document.getElementById('first-o-name').textContent = p2;
+}
+
+document.getElementById('input-p1').addEventListener('input', syncNamesPreview);
+document.getElementById('input-p2').addEventListener('input', syncNamesPreview);
+
+function startGame() {
+  const p1 = document.getElementById('input-p1').value.trim() || (mode === 'cpu' ? 'You' : 'Player 1');
+  const p2 = mode === 'cpu' ? 'Computer' : (document.getElementById('input-p2').value.trim() || 'Player 2');
+  players = { X: p1, O: p2 };
+  scores = { X: 0, O: 0, ties: 0 };
+  roundStarter = firstMark;
+
+  document.getElementById('score-name-x').textContent = players.X;
+  document.getElementById('score-name-o').textContent = players.O;
+  updateScoreboard();
+
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+
+  resetBoard(roundStarter);
+}
+
+function goToSetup() {
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+}
+
+// ---------- Game ----------
+
+function resetBoard(starter) {
+  board = Array(9).fill(null);
+  current = starter;
+  gameOver = false;
+  document.getElementById('result-overlay').classList.add('hidden');
+  document.getElementById('board-wrap').classList.remove('cpu-thinking');
+  renderBoard();
+  updateTurnBanner();
+
+  if (mode === 'cpu' && current === 'O') scheduleCPU();
+}
+
+function newRound() {
+  roundStarter = roundStarter === 'X' ? 'O' : 'X';
+  resetBoard(roundStarter);
+}
+
+function renderBoard() {
+  const boardEl = document.getElementById('board');
+  boardEl.innerHTML = '';
+  board.forEach((val, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (val ? ' filled' : '');
+    cell.setAttribute('role', 'gridcell');
+    cell.setAttribute('aria-label', val ? `${val} at square ${i + 1}` : `Square ${i + 1}, empty`);
+    if (!val && !gameOver) {
+      cell.setAttribute('tabindex', '0');
+      cell.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCellClick(i); }
+      });
+    }
+    if (!val && !gameOver) cell.addEventListener('click', () => handleCellClick(i));
+    if (val) cell.innerHTML = markSVG(val);
+    boardEl.appendChild(cell);
+  });
+}
+
+function markSVG(mark) {
+  if (mark === 'X') {
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <path class="mark-path x-mark" d="M20 20 L80 80"/>
+      <path class="mark-path x-mark" d="M80 20 L20 80" style="animation-delay:0.1s"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path class="mark-path o-mark" d="M50 15 a35 35 0 1 1 -0.1 0 Z"/>
+  </svg>`;
+}
+
+function handleCellClick(i) {
+  if (gameOver || board[i]) return;
+  if (mode === 'cpu' && current === 'O') return;
+  placeMark(i);
+}
+
+function placeMark(i) {
+  board[i] = current;
+  renderBoard();
+
+  const win = checkWin(current);
+  if (win) { endRound(current, win); return; }
+  if (board.every(c => c !== null)) { endRound(null, null); return; }
+
+  current = current === 'X' ? 'O' : 'X';
+  updateTurnBanner();
+
+  if (mode === 'cpu' && current === 'O') scheduleCPU();
+}
+
+function scheduleCPU() {
+  document.getElementById('board-wrap').classList.add('cpu-thinking');
+  setTimeout(() => {
+    document.getElementById('board-wrap').classList.remove('cpu-thinking');
+    if (!gameOver) computerMove();
+  }, 500);
+}
+
+function computerMove() {
+  const move = getBestMove();
+  if (move !== -1) placeMark(move);
+}
+
+// Minimax: returns best move index for the computer (O)
+function getBestMove() {
+  let bestScore = -Infinity;
+  let bestMove = -1;
+  for (let i = 0; i < 9; i++) {
+    if (board[i]) continue;
+    board[i] = 'O';
+    const score = minimax(board, 0, false);
+    board[i] = null;
+    if (score > bestScore) { bestScore = score; bestMove = i; }
+  }
+  return bestMove;
+}
+
+function minimax(b, depth, isMaximizing) {
+  if (checkWin('O', b)) return 10 - depth;
+  if (checkWin('X', b)) return depth - 10;
+  if (b.every(c => c !== null)) return 0;
+
+  if (isMaximizing) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i]) continue;
+      b[i] = 'O';
+      best = Math.max(best, minimax(b, depth + 1, false));
+      b[i] = null;
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i]) continue;
+      b[i] = 'X';
+      best = Math.min(best, minimax(b, depth + 1, true));
+      b[i] = null;
+    }
+    return best;
+  }
+}
+
+function checkWin(mark, b = board) {
+  for (const pattern of WIN_PATTERNS) {
+    if (pattern.every(idx => b[idx] === mark)) return pattern;
+  }
+  return null;
+}
+
+function endRound(winnerMark, winPattern) {
+  gameOver = true;
+  const overlay = document.getElementById('result-overlay');
+  overlay.classList.remove('hidden');
+
+  if (winnerMark) {
+    scores[winnerMark]++;
+    winPattern.forEach(idx => {
+      document.getElementById('board').children[idx].classList.add('win');
+    });
+    overlay.textContent = `🎉 ${players[winnerMark]} wins!`;
+    overlay.style.color = winnerMark === 'X' ? 'var(--pink)' : 'var(--cyan)';
+    launchConfetti();
+  } else {
+    scores.ties++;
+    overlay.textContent = "🤝 It's a tie!";
+    overlay.style.color = 'var(--yellow)';
+  }
+
+  updateScoreboard();
+  updateTurnBanner(true);
+}
+
+function updateTurnBanner(over) {
+  const banner = document.getElementById('turn-banner');
+  const text = document.getElementById('turn-text');
+
+  if (over) {
+    banner.className = 'turn-banner over';
+    text.textContent = 'Round over — hit New Round to play again';
+    return;
+  }
+
+  banner.className = 'turn-banner ' + (current === 'X' ? 'x-turn' : 'o-turn');
+  const isComputerTurn = mode === 'cpu' && current === 'O';
+  text.textContent = isComputerTurn ? `${players.O} is thinking…` : `${players[current]}'s turn`;
+}
+
+function updateScoreboard() {
+  document.getElementById('score-x').textContent = scores.X;
+  document.getElementById('score-o').textContent = scores.O;
+  document.getElementById('score-ties').textContent = scores.ties;
+}
+
+function launchConfetti() {
+  const wrap = document.getElementById('board-wrap');
+  const colors = ['#FF3D8A', '#33D8E8', '#FFD23D', '#FDFBFF'];
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.background = colors[i % colors.length];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 120;
+    piece.style.setProperty('--tx', `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`);
+    piece.style.animation = `pop ${0.7 + Math.random() * 0.5}s ease-out forwards`;
+    wrap.appendChild(piece);
+    setTimeout(() => piece.remove(), 1300);
+  }
+}
+
+// init
+syncNamesPreview();
+</script>
+</body>
+</html>
